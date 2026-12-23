@@ -2,8 +2,69 @@ import json
 
 OUTPUT_PATH = "parsed.json"
 
+def parse_activity_parts(parts):
+    parsed = []
+
+    for part in parts:
+        delivery_type = part["deliveryType"]
+        day = part["dayOfWeek"]
+        start_time = part["startTime"]
+        end_time = part["endTime"]
+        # location = part["locations"][0]["locationId"]
+
+        new_part = {
+            "day": day,
+            "start": start_time,
+            "end": end_time,
+            # "location": location,
+            "deliveryType": delivery_type
+        }
+
+        parsed.append(new_part)
+        
+    return parsed
+
+def parse_activities(activities):
+    parsed = []
+
+    for activity in activities:
+        activity_code = activity["activityCode"]
+        seats = activity["seatsForStudent"]
+
+        parts = parse_activity_parts(activity["parts"])
+
+        new_activity = {
+            "code": activity_code,
+            "seats": seats,
+            "sessions": parts
+        }
+
+        parsed.append(new_activity)
+
+    return parsed
+
 def parse(raw):
-    return raw
+    r = []
+    data = raw["data"]
+
+    for d in data:
+        activity_groups = d["actGroups"]
+
+        for group in activity_groups:
+            unit_code = group["unitCode"]
+            activity_group_code = group["activityGroupCode"]
+            activities = parse_activities(group["activities"])
+
+            result = {
+                "unitCode": unit_code,
+                "activity": activity_group_code,
+                "activities": activities
+            }
+
+            r.append(result)
+            
+    return r
+        
 
 def main():
     """Parse the raw JSON from mytimetable into a more useful object.
