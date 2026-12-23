@@ -54,6 +54,8 @@ def parse(raw):
 
     for d in data:
         activity_groups = d["actGroups"]
+        course_name = d["description"]
+        semester = d["semester"]
 
         for group in activity_groups:
             unit_code = group["unitCode"]
@@ -62,6 +64,8 @@ def parse(raw):
 
             result = {
                 "unitCode": unit_code,
+                "course": course_name,
+                "semester": semester,
                 "activity": activity_group_code,
                 "activities": activities
             }
@@ -79,6 +83,7 @@ def main():
         raw = json.load(file)
 
     parsed = parse(raw)
+    parsed.sort(key=lambda x: x["semester"])
 
     with open(OUTPUT_PATH, "w", encoding="utf-8") as file:
         json.dump(parsed, file, indent=4)
