@@ -73,6 +73,31 @@ def parse(raw):
             r.append(result)
             
     return r
+
+def to_terminal(result):
+    print("=============== START MY TIMETABLE ===============")
+
+    for course in result:
+        name = course["course"]
+        code = course["unitCode"]
+        semester = course["semester"]
+
+        print(f"\n{name} - {code} ({semester})")
+
+        activity = course["activity"]
+
+        for a in course["activities"]:
+            code = a["code"]
+            session = a["sessions"][0]
+            day = session["day"]
+            start = session["start"]
+            end = session["end"]
+            location = session["location"]
+            print(f"\t{activity}-{code}: {day} {start}-{end} ({location})")
+    
+    print("\n================ END MY TIMETABLE ================")
+
+    return
         
 
 def main():
@@ -84,6 +109,8 @@ def main():
 
     parsed = parse(raw)
     parsed.sort(key=lambda x: x["semester"])
+
+    to_terminal(parsed)
 
     with open(OUTPUT_PATH, "w", encoding="utf-8") as file:
         json.dump(parsed, file, indent=4)
