@@ -7,16 +7,21 @@ def parse_activity_parts(parts):
 
     for part in parts:
         delivery_type = part["deliveryType"]
+        
         day = part["dayOfWeek"]
         start_time = part["startTime"]
         end_time = part["endTime"]
-        # location = part["locations"][0]["locationId"]
+        
+        try:
+            location = part["locations"][0]["locationId"]
+        except IndexError:
+            location = None
 
         new_part = {
             "day": day,
             "start": start_time,
             "end": end_time,
-            # "location": location,
+            "location": location,
             "deliveryType": delivery_type
         }
 
